@@ -1,0 +1,248 @@
+.wb-specimen {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: #151513;
+}
+
+.wb-specimen__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  min-height: 160px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #c9c8c0;
+  background: #e9e7df;
+}
+
+.wb-specimen__logical {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 360px;
+  overflow: hidden;
+  transform-origin: center;
+}
+
+.wb-specimen__paper {
+  position: absolute;
+  inset: 0;
+  background: #f6f5ef;
+}
+
+.wb-specimen__paper::before,
+.wb-specimen__paper::after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+}
+
+.wb-specimen__paper::before {
+  inset: 22px;
+  border: 1px solid rgba(21, 21, 19, .13);
+}
+
+.wb-specimen__paper::after {
+  right: 24px;
+  bottom: 24px;
+  left: 24px;
+  height: 1px;
+  background: rgba(21, 21, 19, .12);
+}
+
+.wb-specimen__text {
+  position: absolute;
+  z-index: 2;
+  color: #151513;
+  font-weight: 700;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+  unicode-bidi: isolate;
+}
+
+.wb-specimen__text[dir='rtl'] {
+  font-weight: 600;
+  letter-spacing: 0 !important;
+}
+
+.wb-specimen--headline .wb-specimen__paper::before {
+  inset: 29px 35px;
+  border-width: 0 0 1px;
+}
+
+.wb-specimen--headline .wb-specimen__paper::after {
+  display: none;
+}
+
+.wb-specimen--stack .wb-specimen__paper::before {
+  inset: 18px 26px;
+  border-width: 1px 0;
+}
+
+.wb-specimen--stack .wb-specimen__text {
+  max-height: 236px;
+  line-height: .96;
+  text-transform: uppercase;
+}
+
+.wb-specimen--caption .wb-specimen__paper::before {
+  inset: 34px 40px;
+  border-width: 0 0 1px;
+}
+
+.wb-specimen--caption .wb-specimen__text {
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.wb-specimen--rtl .wb-specimen__paper::before {
+  border-right: 5px solid #ff5325;
+}
+
+.wb-specimen--vertical .wb-specimen__text {
+  width: auto !important;
+  height: 300px;
+  max-height: 300px;
+  overflow-wrap: normal;
+  white-space: normal;
+  line-height: 1.05;
+}
+
+.wb-specimen--diagonal .wb-specimen__paper::after {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 54px;
+  width: 492px;
+  height: 2px;
+  background: #ff5325;
+  transform: rotate(-12deg);
+  transform-origin: left center;
+}
+
+.wb-specimen--diagonal .wb-specimen__text {
+  text-transform: uppercase;
+}
+
+.wb-specimen__engine-mark {
+  position: absolute;
+  z-index: 3;
+  right: 34px;
+  bottom: 27px;
+  color: #ff5325;
+  font: 700 24px/1 Arial, sans-serif;
+}
+
+.wb-specimen__plate {
+  position: absolute;
+  z-index: 1;
+  inset: 40px 42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(246, 245, 239, .72);
+}
+
+.wb-specimen__plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  color: transparent;
+}
+
+.wb-specimen__plate-label {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  padding: 3px 6px;
+  background: rgba(246, 245, 239, .92);
+  color: #55544f;
+  font: 700 9px/1.2 Arial, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.wb-specimen__loading,
+.wb-specimen__image-error {
+  position: absolute;
+  z-index: 4;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 5px 8px;
+  background: rgba(246, 245, 239, .96);
+  color: #55544f;
+  font-size: 11px;
+}
+
+.wb-specimen__load-error {
+  position: absolute;
+  z-index: 5;
+  inset: auto 8px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #a93c20;
+  background: #fff8f2;
+  color: #762713;
+  font-size: 11px;
+}
+
+.wb-specimen__load-error button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb-specimen__caption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 7px;
+  color: #4d4c47;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.wb-specimen__caption > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wb-specimen__badge {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border: 1px solid #c9c8c0;
+  color: #55544f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.wb-specimen__badge.is-archive {
+  border-color: #9c7658;
+  color: #704b30;
+}
+
+@media (max-width: 480px) {
+  .wb-specimen__stage { min-height: 144px; }
+  .wb-specimen__plate { inset: 30px 28px; }
+  .wb-specimen__caption { font-size: 10px; }
+}
