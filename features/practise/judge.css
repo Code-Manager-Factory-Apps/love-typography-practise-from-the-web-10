@@ -1,0 +1,21 @@
+.wb-judge { color: #24211d; }
+.wb-judge__quiz, .wb-judge__compare { display: grid; gap: 1rem; }
+.wb-judge h3 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.55rem); }
+.wb-judge__options, .wb-judge__variants { min-width: 0; margin: 0; padding: 1rem; border: 1px solid #d6cec1; border-radius: .7rem; }
+.wb-judge__options legend, .wb-judge__variants legend { padding: 0 .35rem; font-weight: 650; }
+.wb-judge__options { display: flex; flex-wrap: wrap; gap: .55rem; }
+.wb-judge button { min-height: 44px; padding: .65rem .9rem; border: 1px solid #b8afa1; border-radius: 999px; background: #fffdf8; color: inherit; font: inherit; cursor: pointer; }
+.wb-judge button[aria-pressed="true"] { border-color: #29241e; background: #29241e; color: white; }
+.wb-judge button:focus-visible, .wb-judge textarea:focus-visible { outline: 3px solid #96723e; outline-offset: 3px; }
+.wb-judge button:disabled { cursor: default; opacity: .7; }
+.wb-judge .wb-judge__submit { justify-self: start; border-color: #322c24; background: #322c24; color: white; }
+.wb-judge .wb-judge__submit:disabled { opacity: .45; }
+.wb-judge__feedback { margin: 0; padding: .8rem 1rem; border-inline-start: 3px solid #96723e; background: #f5f0e7; line-height: 1.55; }
+.wb-judge__variants { display: grid; gap: .7rem; }
+.wb-judge .wb-judge__variant { display: grid; gap: .5rem; width: 100%; padding: .6rem; text-align: start; border-radius: .55rem; }
+.wb-judge__variant > span { font-weight: 700; }
+.wb-judge__variant .wb-specimen { pointer-events: none; }
+.wb-judge__reference .wb-specimen { margin: 0; }
+.wb-judge__note { display: grid; gap: .4rem; font-weight: 600; }
+.wb-judge__note textarea { width: 100%; min-height: 3.5rem; resize: vertical; padding: .7rem; border: 1px solid #b8afa1; border-radius: .5rem; color: inherit; background: #fffdf8; font: inherit; }
+@media (max-width: 520px) { .wb-judge__options, .wb-judge__variants { padding: .75rem; } .wb-judge__options button { flex: 1 1 40%; } }
