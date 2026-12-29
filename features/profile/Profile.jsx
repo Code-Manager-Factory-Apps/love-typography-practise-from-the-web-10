@@ -14,7 +14,8 @@ export default function Profile() {
   const inputRef = useRef(null);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
-  const completed = Object.values(progress.results).filter(isComplete).length;
+  const completed = Object.entries(progress.results).filter(([key, result]) => !key.startsWith('web:') && isComplete(result)).length;
+  const webCompleted = Object.entries(progress.results).filter(([key, result]) => key.startsWith('web:') && isComplete(result)).length;
 
   async function handleImport(event) {
     const file = event.target.files?.[0];
@@ -79,6 +80,8 @@ export default function Profile() {
         })}
       </div>
 
+      <section className="profile-practice-count" aria-label="Web practice history"><p><strong>{webCompleted}</strong> web {webCompleted === 1 ? 'drill' : 'drills'} recorded</p></section>
+
       <section className="profile-board" aria-labelledby="profile-board-title">
         <header className="profile-section-head"><div><p className="kicker">Saved in this browser</p><h2 id="profile-board-title">Studio board</h2></div><span>{progress.boards.length} {progress.boards.length === 1 ? 'specimen' : 'specimens'}</span></header>
         {progress.boards.length ? <div className="profile-board-grid">{progress.boards.map(({ id, design }, index) => (
@@ -86,7 +89,7 @@ export default function Profile() {
             <a className="profile-board-open" href={`#studio/${encodeURIComponent(id)}`} aria-label={`Open saved specimen ${index + 1} in Studio`}>
               <span className="profile-board-index">Specimen / {String(index + 1).padStart(2, '0')}</span>
               <BoardSample design={design} />
-              <span className="profile-board-meta">{design.font} · {design.size}px</span>
+              <span className="profile-board-meta">{design.context ? `${design.context} · ` : ''}{design.font} · {design.size}px</span>
             </a>
             <div className="profile-board-actions"><a href={`#studio/${encodeURIComponent(id)}`}>Open in Studio <span aria-hidden="true">↗</span></a><button type="button" onClick={() => handleDelete(id, design.text)}>Delete</button></div>
           </article>

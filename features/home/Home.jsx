@@ -12,7 +12,8 @@ const destinations = [
 export default function Home() {
   const progress = useProgress();
   const [error, setError] = React.useState('');
-  const completed = Object.values(progress.results).filter(isComplete).length;
+  const completed = Object.entries(progress.results).filter(([key, result]) => !key.startsWith('web:') && isComplete(result)).length;
+  const practiceCount = Object.keys(progress.results).filter((key) => key.startsWith('web:') && isComplete(progress.results[key])).length;
   const currentStreak = streak(progress);
 
   return (
@@ -56,6 +57,7 @@ export default function Home() {
         <a className="home-progress" href="#profile" aria-label={`Your archive: ${completed} lessons completed, ${currentStreak} day streak`}>
           <span className="kicker">Your practice / <span aria-hidden="true">↗</span></span>
           <span className="home-progress-numbers"><b>{String(completed).padStart(2, '0')}</b><em>lessons<br />completed</em><b>{String(currentStreak).padStart(2, '0')}</b><em>day<br />streak</em></span>
+          <span className="home-web-count">{practiceCount} web {practiceCount === 1 ? 'drill' : 'drills'} recorded</span>
           <span className="home-progress-foot">Open your archive <span aria-hidden="true">→</span></span>
         </a>
       </div>

@@ -13,6 +13,7 @@ export type Design = {
   align: 'left' | 'center' | 'right';
   casing: 'none' | 'uppercase' | 'lowercase';
   guides: boolean;
+  context?: string;
 };
 
 export type State = {
@@ -39,6 +40,10 @@ const LESSON_IDS = new Set([
   'anatomy', 'families', 'emphasis', 'spacing', 'hierarchy', 'alignment',
   'grids', 'optical', 'micro',
 ]);
+const WEB_TECHNIQUES = new Set(['trace', 'measure', 'identify', 'fix', 'rebuild', 'compare', 'type', 'style-match']);
+const WEB_ID = /^[a-z0-9-]{1,64}$/;
+const MAX_WEB_RESULTS = 10_000;
+const MAX_BOARDS = 2_000;
 
 export function defaultState(): State {
   return { version: 1, level: 'Beginner', results: {}, days: [], boards: [] };
@@ -57,7 +62,7 @@ function isDate(value: unknown): value is string {
 
 function validateDesign(value: unknown): Design {
   if (!isRecord(value)) throw new TypeError('Invalid board design.');
-  const { text, font, weight, size, tracking, leading, align, casing, guides } = value;
+  const { text, font, weight, size, tracking, leading, align, casing, guides, context } = value;
   if (typeof text !== 'string' || text.length > 10_000) throw new TypeError('Design text must be 10,000 characters or fewer.');
   if (typeof font !== 'string' || font.length < 1 || font.length > 200 || /^data:/i.test(font)) {
     throw new TypeError('Invalid font reference. Font files cannot be stored in progress JSON.');
@@ -69,7 +74,8 @@ function validateDesign(value: unknown): Design {
   if (align !== 'left' && align !== 'center' && align !== 'right') throw new TypeError('Invalid alignment.');
   if (casing !== 'none' && casing !== 'uppercase' && casing !== 'lowercase') throw new TypeError('Invalid casing.');
   if (typeof guides !== 'boolean') throw new TypeError('Invalid guide setting.');
-  return { text, font, weight, size, tracking, leading, align, casing, guides };
+  if (context !== undefined && (typeof context !== 'string' || context.length > 500)) throw new TypeError('Invalid board context.');
+  return { text, font, weight, size, tracking, leading, align, casing, guides, ...(context === undefined ? {} : { context }) };
 }
 
 function validateState(value: unknown): State {
@@ -78,18 +84,22 @@ function validateState(value: unknown): State {
   }
   if (!isRecord(value.results)) throw new TypeError('Invalid lesson results.');
   const results: State['results'] = {};
+  let webResults = 0;
   for (const [id, score] of Object.entries(value.results)) {
-    if (!LESSON_IDS.has(id) || !isRecord(score) ||
+    const isWeb = /^web:([a-z0-9-]{1,64}):(trace|measure|identify|fix|rebuild|compare|type|style-match)$/.test(id);
+    if ((!LESSON_IDS.has(id) && !isWeb) || !isRecord(score) ||
       typeof score.drill !== 'number' || !Number.isFinite(score.drill) || score.drill < 0 || score.drill > 100 ||
-      typeof score.quiz !== 'number' || !Number.isFinite(score.quiz) || score.quiz < 0 || score.quiz > 100) {
+      typeof score.quiz !== 'number' || !Number.isFinite(score.quiz) || score.quiz < 0 || score.quiz > 100 || (isWeb && score.quiz !== 100)) {
       throw new TypeError(`Invalid results for lesson “${id}”.`);
     }
+    if (isWeb && ++webResults > MAX_WEB_RESULTS) throw new TypeError('Too many web practice results.');
     results[id] = { drill: score.drill, quiz: score.quiz };
   }
   if (!Array.isArray(value.days) || value.days.some((day) => !isDate(day)) || new Set(value.days).size !== value.days.length) {
     throw new TypeError('Practice dates must be unique valid local dates.');
   }
   if (!Array.isArray(value.boards)) throw new TypeError('Invalid saved boards.');
+  if (value.boards.length > MAX_BOARDS) throw new TypeError('Too many saved boards.');
   const ids = new Set<string>();
   const boards = value.boards.map((board) => {
     if (!isRecord(board) || typeof board.id !== 'string' || !board.id || board.id.length > 100 || ids.has(board.id)) {
@@ -174,6 +184,27 @@ export function finish(id: string, drill: number, quiz: number): void {
     results: { ...snapshot.results, [id]: { drill: Math.max(previous?.drill ?? 0, drill), quiz: Math.max(previous?.quiz ?? 0, quiz) } },
     days: snapshot.days.includes(today) ? [...snapshot.days] : [...snapshot.days, today],
   });
+}
+
+export function recordWeb(id: string, technique: string, score: number, note?: string): void {
+  if (!WEB_ID.test(id) || !WEB_TECHNIQUES.has(technique)) throw new TypeError('Unknown web practice sample or technique.');
+  if (!Number.isInteger(score) || score < 0 || score > 100) throw new RangeError('Scores must be whole numbers from 0 to 100.');
+  if (technique === 'compare' && (typeof note !== 'string' || !note.trim() || note.trim().length > 500)) {
+    throw new TypeError('A comparison needs one meaningful line of 1 to 500 characters.');
+  }
+  const key = `web:${id}:${technique}`;
+  const previous = snapshot.results[key];
+  const results = { ...snapshot.results, [key]: { drill: Math.max(previous?.drill ?? 0, score), quiz: 100 } };
+  const today = localDay();
+  const boards = technique === 'compare' ? [...snapshot.boards, {
+    id: makeId(),
+    design: {
+      text: note!.trim(), font: 'Inter', weight: 500, size: 32, tracking: 0,
+      leading: 1.2, align: 'left' as const, casing: 'none' as const, guides: false,
+      context: `Web comparison · ${id}`,
+    },
+  }] : snapshot.boards;
+  commit({ ...snapshot, results, boards, days: snapshot.days.includes(today) ? [...snapshot.days] : [...snapshot.days, today] });
 }
 
 function makeId(): string {
