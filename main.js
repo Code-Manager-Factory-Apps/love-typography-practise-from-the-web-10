@@ -11,7 +11,10 @@ import { requestUpgrade } from './shared/entitlements.ts';
 
 const h = React.createElement;
 
+const Bench = React.lazy(() => import('./features/practise/Bench.jsx'));
 const ROUTES = {
+  practise: {title:'Practise — TypoLab'},
+  research: {title:'Research — TypoLab'},
   home: { label: 'Home', title: 'TypoLab — Typography, learned by doing' },
   learn: { label: 'Learn', title: 'Learn — TypoLab' },
   gallery: { label: 'Gallery', title: 'Gallery — TypoLab' },
@@ -22,6 +25,8 @@ const ROUTES = {
 const NAV_ITEMS = [
   { key: 'home', href: '#home', label: 'Home' },
   { key: 'learn', href: '#learn', label: 'Learn' },
+  { key: 'practise', href: '#practise', label: 'Practise' },
+  { key: 'research', href: '#research', label: 'Research' },
   { key: 'gallery', href: '#gallery', label: 'Gallery' },
   { key: 'studio', href: '#studio', label: 'Studio' },
   { key: 'profile', href: '#profile', label: 'Profile' },
@@ -46,6 +51,9 @@ function renderRoute({ route, param }) {
   switch (route) {
     case 'learn':
       return h(Learn, { key: `learn:${param || ''}`, id: param });
+    case 'practise':
+    case 'research':
+      return h(React.Suspense, {fallback:'Loading specimens…'}, h(Bench,{key:route,param,research:route==='research'}));
     case 'gallery':
       return h(Gallery, { key: 'gallery' });
     case 'studio':
@@ -167,6 +175,8 @@ function App() {
         h(
           'div',
           { className: 'header-actions' },
+          h('a',{href:'#practise/latin',lang:'en'},'EN'), '|',
+          h('a',{href:'#practise/arabic',lang:'ar',dir:'rtl'},'العربية'),
           h(
             'button',
             {

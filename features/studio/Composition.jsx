@@ -37,7 +37,7 @@ function nearestEngineFromAngle(deg) {
   return best.id;
 }
 
-function DirectionDial({ value, onChange, disabled }) {
+export function DirectionDial({ value, onChange, disabled }) {
   const dialRef = useRef(null);
   const draggingRef = useRef(false);
   const activeStop = DIAL_STOPS.find((s) => s.id === value) || DIAL_STOPS[0];
@@ -211,7 +211,7 @@ export default function Composition({ row, technique = 'fix', done = false, onGr
   };
 
   const activePatch = technique === 'fix'
-    ? { tilt: fixState.tilt, tracking: rtlOrArabic ? 0 : fixState.tracking }
+    ? { ...fixState, repair:true, tracking: rtlOrArabic ? 0 : fixState.tracking }
     : technique === 'rebuild'
       ? {
           engine: rebuildState.engine,
@@ -256,7 +256,7 @@ export default function Composition({ row, technique = 'fix', done = false, onGr
       <div className="wb-compose__grid">
         <div className="wb-compose__panel">
           <p className="wb-compose__panel-label">Reference specimen</p>
-          <Specimen row={row} model={false} />
+          <Specimen row={row} model={technique==='fix'} patch={{repair:technique==='fix'}} />
         </div>
 
         <div className="wb-compose__panel">
@@ -302,6 +302,11 @@ export default function Composition({ row, technique = 'fix', done = false, onGr
             />
           </label>
 
+          {[['leading','Leading',1,2,.05],['hierarchy','Heading scale',1,2,.05],...(!rtlOrArabic?[['kerning','AV kerning',-10,15,1]]:[])].map(([key,title,min,max,step])=>
+            <label key={key} className="wb-compose__field"><span>{title} <b>{fixState[key]}</b></span>
+              <input type="range" min={min} max={max} step={step} disabled={submitted} value={fixState[key]}
+                onChange={event=>setFixState(prev=>({...prev,[key]:Number(event.target.value)}))}/>
+            </label>)}
           {!rtlOrArabic ? (
             <label className="wb-compose__field">
               <span>Letter-spacing <b>{fixState.tracking}px</b></span>

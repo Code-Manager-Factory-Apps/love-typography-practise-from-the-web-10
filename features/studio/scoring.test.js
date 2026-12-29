@@ -41,6 +41,12 @@ const arabicRow = {
 };
 
 describe('Fix scoring', () => {
+  it('scores hierarchy, leading and pair spacing independently', () => {
+    for(const change of [{hierarchy:1},{leading:1.9},{kerning:9}]){
+      expect(scoreFix(latinRow,{tilt:-6,tracking:0,...change}).score).toBeLessThan(100);
+    }
+  });
+
   it('never starts already solved and keeps Arabic tracking at 0', () => {
     const latinInit = createFixInitialState(latinRow);
     const arabicInit = createFixInitialState(arabicRow);

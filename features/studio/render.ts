@@ -283,6 +283,7 @@ function drawTextLines(
   ctx.font = `${resolvedWeight} ${d.size}px "${family}"`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
+  ctx.direction = d.engine==='rtl'?'rtl':'ltr';
   ctx.fillStyle = INK;
 
   for (const line of lines) {
@@ -327,10 +328,19 @@ function renderToCanvas(
   if (includeGuides) {
     drawGuides(ctx, d, layout);
   }
+  ctx.save();
+  if (rotation(d) || d.dx || d.dy) {
+    ctx.translate(400+(d.dx||0),250+(d.dy||0));
+    ctx.rotate(rotation(d)*Math.PI/180);
+    ctx.translate(-400,-250);
+  }
   drawTextLines(ctx, d, family, resolvedWeight, layout.lines);
+  ctx.restore();
 
   return layout;
 }
+
+function rotation(d:Design){return d.engine==='vertical'?90:d.engine==='diagonal'?-45:0}
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -381,6 +391,8 @@ function buildSvgDocument(
   svg.appendChild(bg);
 
   const group = doc.createElementNS(svgNs, 'g');
+  group.setAttribute('transform',`translate(${d.dx||0} ${d.dy||0}) rotate(${rotation(d)} 400 250)`);
+  if(d.engine==='rtl'){group.setAttribute('direction','rtl');group.setAttribute('text-anchor','end')}
   group.setAttribute('fill', INK);
   group.setAttribute('font-family', `'${family}'`);
   group.setAttribute('font-size', String(d.size));

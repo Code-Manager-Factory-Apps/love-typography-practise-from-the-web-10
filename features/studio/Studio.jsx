@@ -6,6 +6,7 @@ import { saveBoard, useProgress } from '../../shared/storage.ts';
 import { download, paint } from './render.ts';
 import { glyphs, glyphName } from './glyphs.ts';
 import './studio.css';
+import {DirectionDial} from './Composition.jsx'
 
 const initialDesign = { text: 'Typography is the craft\nof giving language a body.', font: 'Inter', weight: 700, size: 80, tracking: 0, leading: 1.15, align: 'left', casing: 'none', guides: false };
 
@@ -18,6 +19,13 @@ export default function Studio({ boardId }) {
   const [busy, setBusy] = useState('');
   const [overflow, setOverflow] = useState(false);
   const [activeGlyph, setActiveGlyph] = useState('A');
+  const drag = useRef(null);
+  function dragCanvas(e){
+    if(!drag.current || !e.currentTarget.hasPointerCapture(e.pointerId))return
+    const rect=e.currentTarget.getBoundingClientRect()
+    const {x,y,dx,dy}=drag.current
+    setDesign(prev=>({...prev,dx:Math.max(-400,Math.min(400,dx+Math.round((e.clientX-x)*800/rect.width))),dy:Math.max(-250,Math.min(250,dy+Math.round((e.clientY-y)*500/rect.height)))}))
+  }
   const canvasRef = useRef(null);
   const textareaRef = useRef(null);
   const fileRef = useRef(null);
@@ -108,7 +116,9 @@ export default function Studio({ boardId }) {
         <div className="studio-workspace">
           <div className="studio-sheet-wrap">
             <div className="studio-sheet" aria-label="Live typography sheet">
-              <canvas ref={canvasRef} className="studio-canvas" aria-label="Rendered typography specimen" />
+              <canvas style={{touchAction:'none',cursor:'move'}}
+                onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,dx:design.dx||0,dy:design.dy||0};e.currentTarget.setPointerCapture(e.pointerId)}}
+                onPointerMove={dragCanvas} ref={canvasRef} className="studio-canvas" aria-label="Rendered typography specimen" />
               {missingLocal && <div className="studio-missing-font"><b>Local font unavailable</b><span>Reselect the font file to restore this board’s appearance.</span><button type="button" onClick={() => fileRef.current?.click()}>Reselect font</button></div>}
               {overflow && <span className="studio-clipped">Clipped to sheet · reduce size or text</span>}
             </div>
@@ -120,16 +130,16 @@ export default function Studio({ boardId }) {
           </div>
           <div className="studio-editor">
             <label htmlFor="studio-text" className="studio-label"><span>Your text</span><span>{design.text.length.toLocaleString()} / 10,000</span></label>
-            <textarea id="studio-text" ref={textareaRef} value={design.text} maxLength={10000} onChange={(event) => { update('text', event.target.value); rangeRef.current = { start: event.target.selectionStart, end: event.target.selectionEnd }; }} onSelect={rememberSelection} onKeyUp={rememberSelection} onMouseUp={rememberSelection} spellCheck="false" />
+            <textarea dir={design.engine==="rtl"?"rtl":"auto"} id="studio-text" ref={textareaRef} value={design.text} maxLength={10000} onChange={(event) => { update('text', event.target.value); rangeRef.current = { start: event.target.selectionStart, end: event.target.selectionEnd }; }} onSelect={rememberSelection} onKeyUp={rememberSelection} onMouseUp={rememberSelection} spellCheck="false" />
             <div className="studio-control-tabs" role="tablist" aria-label="Edit specimen">
               <button type="button" role="tab" aria-selected={tab === 'type'} onClick={() => setTab('type')}>Settings</button>
               <button type="button" role="tab" aria-selected={tab === 'glyphs'} onClick={() => setTab('glyphs')}>Glyphs</button>
             </div>
             <div hidden={tab !== 'type'} className="studio-settings" role="tabpanel">
-              <label className="studio-field studio-family"><span>Family</span><select value={font ? design.font : ''} onChange={(event) => { const selected = fonts.find((entry) => entry.id === event.target.value); if (selected) setDesign((previous) => ({ ...previous, font: selected.id, weight: selected.weights.includes(previous.weight) ? previous.weight : selected.weights[0] })); }}><option value="" disabled>Choose a font</option>{fonts.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.id.startsWith('local-') ? ' · local' : ''}</option>)}</select></label>
+              <label className="studio-field studio-family"><span>Family</span><select value={font ? design.font : ''} onChange={(event) => { const selected = fonts.find((entry) => entry.id === event.target.value); if (selected) setDesign((previous) => ({ ...previous, font: selected.id, ...(selected.id==='Amiri'?{engine:'rtl',align:'right',tracking:0}:{}), weight: selected.weights.includes(previous.weight) ? previous.weight : selected.weights[0] })); }}><option value="" disabled>Choose a font</option>{fonts.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}{entry.id.startsWith('local-') ? ' · local' : ''}</option>)}</select></label>
               <label className="studio-field"><span>Weight</span><select value={weights.includes(design.weight) ? design.weight : weights[0]} onChange={(event) => update('weight', Number(event.target.value))}>{weights.map((weight) => <option key={weight} value={weight}>{weight}</option>)}</select></label>
               <label className="studio-field"><span>Size <b>{design.size}px</b></span><input type="range" min="12" max="180" step="1" value={design.size} onChange={(event) => update('size', Number(event.target.value))} /></label>
-              <label className="studio-field"><span>Tracking <b>{design.tracking}px</b></span><input type="range" min="-4" max="24" step="0.5" value={design.tracking} onChange={(event) => update('tracking', Number(event.target.value))} /></label>
+              <label className="studio-field"><span>Tracking <b>{design.tracking}px</b></span><input type="range" disabled={design.engine==="rtl"||design.font==="Amiri"} min="-4" max="24" step="0.5" value={design.tracking} onChange={(event) => update('tracking', Number(event.target.value))} /></label>
               <label className="studio-field"><span>Leading <b>{design.leading.toFixed(2)}</b></span><input type="range" min="0.8" max="2" step="0.05" value={design.leading} onChange={(event) => update('leading', Number(event.target.value))} /></label>
               <label className="studio-field"><span>Alignment</span><select value={design.align} onChange={(event) => update('align', event.target.value)}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
               <label className="studio-field"><span>Case</span><select value={design.casing} onChange={(event) => update('casing', event.target.value)}><option value="none">As typed</option><option value="uppercase">Uppercase</option><option value="lowercase">Lowercase</option></select></label>
@@ -141,7 +151,11 @@ export default function Studio({ boardId }) {
             <div className="studio-feedback" aria-live="polite">{busy || notice || (overflow ? 'Preview clipped at the sheet edge. Exports need to fit.' : '')}</div>
           </div>
         </div>
-        <aside className="studio-side-note"><p className="kicker">Make a small change</p><p>Adjust one variable at a time. Compare the rhythm before and after.</p><div className="studio-side-mark" aria-hidden="true">Aa<span>↗</span></div><p className="studio-font-credit">Open fonts from Google Fonts; font licenses linked in the app credits.</p></aside>
+        <aside className="studio-side-note">
+          <DirectionDial value={design.engine||'ltr'} onChange={engine=>setDesign(prev=>({...prev,engine,align:engine==='rtl'?'right':'left',tracking:engine==='rtl'?0:prev.tracking}))}/>
+          <p>Drag the sheet to position your type.</p>
+          <button className="btn" onClick={()=>setDesign(prev=>({...prev,dx:0,dy:0}))}>Reset position</button>
+          <p><a href="#practise/arabic">Arabic calligraphy · الخط العربي</a></p><p className="kicker">Make a small change</p><p>Adjust one variable at a time. Compare the rhythm before and after.</p><div className="studio-side-mark" aria-hidden="true">Aa<span>↗</span></div><p className="studio-font-credit">Open fonts from Google Fonts; font licenses linked in the app credits.</p></aside>
       </div>
     </section>
   );

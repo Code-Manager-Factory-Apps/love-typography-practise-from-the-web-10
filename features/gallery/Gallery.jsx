@@ -252,6 +252,7 @@ export default function Gallery() {
         <p className="gallery-deck">
           Twelve live specimens set in open-licensed faces. Filter by concept or level to study what each typographic decision does.
         </p>
+        <p><a href="#practise/latin">Latin specimen library</a> · <a href="#practise/arabic">Arabic calligraphy · الخط العربي</a></p>
       </header>
 
       <div className="gallery-controls" aria-label="Filter specimens">

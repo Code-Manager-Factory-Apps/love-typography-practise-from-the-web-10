@@ -676,6 +676,10 @@ export function deriveMeasureTasks(row, analysis, metrics = {}) {
     });
   }
 
+  if(!isArabic && metrics.contrast)tasks.push({
+    id:'contrast-axis',label:'Contrast axis',axis:'angle',target:metrics.contrast.angle,
+    tolerance:6,principle:'The stress axis joins the two thinnest opposing strokes of a round letter.'
+  })
   return tasks;
 }
 
@@ -689,6 +693,13 @@ export function scoreMeasure(task, c1, c2) {
       withinTolerance: false,
       why: 'No measurable feature found for this sample.',
     };
+  }
+  if(task.axis==='angle'){
+    const measured=Number(c2)
+    const delta=Math.abs(measured-task.target)%180
+    const error=Math.min(delta,180-delta)
+    return {measured,error,withinTolerance:error<=task.tolerance,score:Math.max(0,100-3*error),
+      why:`Your axis is ${measured}°. The estimated axis is ${task.target}°. ${task.principle}`}
   }
   const measured = Math.round(Math.abs(Number(c2) - Number(c1)));
   const error = Math.abs(measured - task.target);

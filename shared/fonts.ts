@@ -16,6 +16,7 @@ const APACHE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 export const fonts: FontEntry[] = [
+  {id:'Amiri',name:'Amiri',weights:[400],url:'https://fonts.google.com/specimen/Amiri',licenseUrl:OFL_URL},
   // Sans-serif
   {
     id: 'Inter',
@@ -190,13 +191,19 @@ export function loadFont(id: string, weight: number): Promise<LoadedFont> {
   }
 
   const pending = (async (): Promise<LoadedFont> => {
+    let woff2Url;
+    if(id==='Amiri'){
+      const base=document.querySelector<HTMLMetaElement>('meta[name="web-base"]')?.content || './web/'
+      woff2Url=base+'fonts/amiri.ttf'
+    }else{
     const cssUrl = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(id)}:wght@${resolvedWeight}&display=swap`;
     const cssRes = await fetch(cssUrl);
     if (!cssRes.ok) {
       throw new Error(`Failed to fetch stylesheet for "${id}" (${cssRes.status}).`);
     }
     const cssText = await cssRes.text();
-    const woff2Url = extractLatinWoff2Url(cssText);
+    woff2Url = extractLatinWoff2Url(cssText);
+    }
 
     const fontRes = await fetch(woff2Url);
     if (!fontRes.ok) {

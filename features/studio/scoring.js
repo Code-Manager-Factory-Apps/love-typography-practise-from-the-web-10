@@ -30,12 +30,12 @@ export const FONT_POOL = {
     { family: 'Reem Kufi', font: 'fonts/reem-kufi.ttf', style: 'كوفي' },
     { family: 'Kufam', font: 'fonts/kufam.ttf', style: 'كوفي' },
     { family: 'Aref Ruqaa', font: 'fonts/aref-ruqaa.ttf', style: 'رقعة' },
-    { family: 'Rakkas', font: 'fonts/rakkas.ttf', style: 'ثلث' },
-    { family: 'Lalezar', font: 'fonts/lalezar.ttf', style: 'ديواني' },
-    { family: 'Cairo', font: 'fonts/cairo.ttf', style: 'نسخ' },
-    { family: 'IBM Plex Sans Arabic', font: 'fonts/ibm-plex-sans-arabic.ttf', style: 'نسخ' },
-    { family: 'Tajawal', font: 'fonts/tajawal.ttf', style: 'نسخ' },
-    { family: 'El Messiri', font: 'fonts/el-messiri.ttf', style: 'ثلث' },
+    { family: 'Rakkas', font: 'fonts/rakkas.ttf', style: 'display' },
+    { family: 'Lalezar', font: 'fonts/lalezar.ttf', style: 'display' },
+    { family: 'Cairo', font: 'fonts/cairo.ttf', style: 'sans' },
+    { family: 'IBM Plex Sans Arabic', font: 'fonts/ibm-plex-sans-arabic.ttf', style: 'sans' },
+    { family: 'Tajawal', font: 'fonts/tajawal.ttf', style: 'sans' },
+    { family: 'El Messiri', font: 'fonts/el-messiri.ttf', style: 'display' },
   ],
 };
 
@@ -115,12 +115,26 @@ export function createFixInitialState(row) {
   const tracking = rtlOrArabic ? 0 : (seed % 3 === 0 ? -3.5 : 8 + (seed % 6));
 
   return {
+    leading: 1.95, hierarchy: 1, kerning: rtlOrArabic ? 0 : 12,
     tilt: Math.round(tilt),
     tracking,
   };
 }
 
-export function scoreFix(row, state) {
+export function scoreFix(row,state) {
+  const base=scoreSpacing(row,state)
+  const errors=[
+    ['leading',1.3,Math.abs((state.leading??1.3)-1.3)*45],
+    ['heading scale',1.6,Math.abs((state.hierarchy??1.6)-1.6)*45],
+    ['AV kerning',0,isArabicOrRtl(row)?0:Math.abs(state.kerning??0)*2]
+  ].sort((a,b)=>b[2]-a[2])
+  const score=Math.max(0,Math.round(base.score-errors.reduce((sum,e)=>sum+e[2],0)))
+  if(score===100)return {...base,why:'The line spacing, heading scale and letterforms match the reference.'}
+  if(errors[0][2]>100-base.score)return {...base,score,largestMismatch:errors[0][0],why:'Adjust '+errors[0][0]+' toward '+errors[0][1]+' to restore the reference rhythm.'}
+  return {...base,score}
+}
+
+function scoreSpacing(row, state) {
   const targetTilt = clamp(row?.tilt, -45, 45, 0);
   const rtlOrArabic = isArabicOrRtl(row);
   const currentTilt = clamp(state?.tilt, -45, 45, 0);

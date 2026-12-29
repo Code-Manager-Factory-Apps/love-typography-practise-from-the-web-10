@@ -6,7 +6,7 @@ import './profile.css';
 
 function BoardSample({ design }) {
   const family = useFontFamily(design.font, design.weight);
-  return <span className="profile-board-sample" style={{ fontFamily: family, fontWeight: design.weight, fontSize: `clamp(20px, ${Math.min(design.size, 58)}px, 58px)`, letterSpacing: `${design.tracking}px`, lineHeight: design.leading, textAlign: design.align, textTransform: design.casing }}>{design.text || 'A specimen in progress'}</span>;
+  return <span dir={design.font==="Amiri"?"rtl":"auto"} className="profile-board-sample" style={{ fontFamily: family, fontWeight: design.weight, fontSize: `clamp(20px, ${Math.min(design.size, 58)}px, 58px)`, letterSpacing: `${design.tracking}px`, lineHeight: design.leading, textAlign: design.align, textTransform: design.casing }}>{design.text || 'A specimen in progress'}</span>;
 }
 
 export default function Profile() {

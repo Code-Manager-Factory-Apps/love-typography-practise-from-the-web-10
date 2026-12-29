@@ -17,6 +17,14 @@ describe('durable web practice history', () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 
+  it('counts only positive scores and preserves Arabic board direction', () => {
+    recordWeb('gf-amiri', 'identify', 0);
+    expect(streak(storage.read())).toBe(0);
+    recordWeb('gf-amiri', 'compare', 100, 'خط');
+    expect(storage.read().boards[0].design).toMatchObject({font:'Amiri',align:'right',engine:'rtl'});
+    expect(streak(storage.read())).toBe(1);
+  });
+
   it('records a best score, submitted flag, local day, and survives storage reload', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 29, 12));

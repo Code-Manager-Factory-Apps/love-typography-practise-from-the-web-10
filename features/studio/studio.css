@@ -57,7 +57,7 @@
 #studio .studio-font-credit { border-top: 1px solid var(--rule); padding-top: 12px; color: #696960; font-size: 10px; line-height: 1.5; }
 @media (max-width: 900px) {
   #studio .studio-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  #studio .studio-side-note { display: none; }
+  #studio .studio-side-note { position: static; }
   #studio .studio-sheet-wrap { padding: 10px; }
   #studio .studio-editor { margin-top: 20px; }
   #studio .studio-control-tabs { display: none; }

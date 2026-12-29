@@ -14,6 +14,9 @@ export type Design = {
   casing: 'none' | 'uppercase' | 'lowercase';
   guides: boolean;
   context?: string;
+  engine?: 'ltr'|'rtl'|'vertical'|'diagonal';
+  dx?: number;
+  dy?: number;
 };
 
 export type State = {
@@ -75,7 +78,10 @@ function validateDesign(value: unknown): Design {
   if (casing !== 'none' && casing !== 'uppercase' && casing !== 'lowercase') throw new TypeError('Invalid casing.');
   if (typeof guides !== 'boolean') throw new TypeError('Invalid guide setting.');
   if (context !== undefined && (typeof context !== 'string' || context.length > 500)) throw new TypeError('Invalid board context.');
-  return { text, font, weight, size, tracking, leading, align, casing, guides, ...(context === undefined ? {} : { context }) };
+  const {engine,dx,dy}=value;
+  if(engine!==undefined && engine!=='ltr' && engine!=='rtl' && engine!=='vertical' && engine!=='diagonal') throw new TypeError('Invalid direction.');
+  for(const n of [dx,dy]) if(n!==undefined && (typeof n!=='number'|| !Number.isFinite(n)||Math.abs(n)>800)) throw new TypeError('Invalid position.');
+  return { text, font, weight, size, tracking, leading, align, casing, guides, ...(engine?{engine:engine as Design['engine']}:{}), ...(typeof dx==='number'?{dx}:{}), ...(typeof dy==='number'?{dy}:{}), ...(typeof context === 'string' ? { context } : {}) };
 }
 
 function validateState(value: unknown): State {
@@ -186,7 +192,7 @@ export function finish(id: string, drill: number, quiz: number): void {
   });
 }
 
-export function recordWeb(id: string, technique: string, score: number, note?: string): void {
+export function recordWeb(id: string, technique: string, score: number, note?: string, arabic = /[\u0600-\u06ff]/.test(note ?? "")): void {
   if (!WEB_ID.test(id) || !WEB_TECHNIQUES.has(technique)) throw new TypeError('Unknown web practice sample or technique.');
   if (!Number.isInteger(score) || score < 0 || score > 100) throw new RangeError('Scores must be whole numbers from 0 to 100.');
   if (technique === 'compare' && (typeof note !== 'string' || !note.trim() || note.trim().length > 500)) {
@@ -199,12 +205,13 @@ export function recordWeb(id: string, technique: string, score: number, note?: s
   const boards = technique === 'compare' ? [...snapshot.boards, {
     id: makeId(),
     design: {
-      text: note!.trim(), font: 'Inter', weight: 500, size: 32, tracking: 0,
-      leading: 1.2, align: 'left' as const, casing: 'none' as const, guides: false,
+      text: note!.trim(), font: arabic ? 'Amiri' : 'Inter', weight: arabic ? 400 : 500, size: 32, tracking: 0,
+      leading: 1.2, align: arabic ? 'right' as const : 'left' as const, casing: 'none' as const, guides: false,
+      engine: arabic ? 'rtl' as const : 'ltr' as const,
       context: `Web comparison · ${id}`,
     },
   }] : snapshot.boards;
-  commit({ ...snapshot, results, boards, days: snapshot.days.includes(today) ? [...snapshot.days] : [...snapshot.days, today] });
+  commit({ ...snapshot, results, boards, days: score === 0 || snapshot.days.includes(today) ? [...snapshot.days] : [...snapshot.days, today] });
 }
 
 function makeId(): string {

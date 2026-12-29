@@ -22,6 +22,25 @@ import './pointer.css';
 
 const h = React.createElement;
 
+// Integrate ink along opposite rays through the O, smoothing over five degrees.
+function contrastAxis({mask,layout}){
+  const {bounds}=analyzeMask(mask,STAGE_WIDTH,STAGE_HEIGHT)
+  if(!bounds)return null
+  const x=(bounds.minX+bounds.maxX)/2,y=(bounds.minY+bounds.maxY)/2
+  const widths=Array.from({length:180},(_,i)=>{
+    const a=(i-90)*Math.PI/180
+    let width=0
+    for(let d=-150;d<=150;d+=.5){
+      if(mask[Math.round(y-d*Math.cos(a))*STAGE_WIDTH+Math.round(x+d*Math.sin(a))])width+=.5
+    }
+    return width
+  })
+  const smooth=widths.map((_,i)=>[-2,-1,0,1,2].reduce((s,j)=>s+widths[(i+j+180)%180],0)/5)
+  const min=Math.min(...smooth)
+  if(!min||Math.max(...smooth)<min*1.12)return null
+  return {x,y,layout,angle:smooth.indexOf(min)-90}
+}
+
 function drawGridGuides(ctx, layout) {
   ctx.save();
   ctx.strokeStyle = 'rgba(21, 21, 19, 0.08)';
@@ -94,6 +113,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
   const [traceResult, setTraceResult] = useState(null);
 
   // Measure state
+  const [angle,setAngle]=useState(25)
   const [taskIndex, setTaskIndex] = useState(0);
   const [callipers, setCallipers] = useState({ c1: 90, c2: 240 });
   const [measureResult, setMeasureResult] = useState(null);
@@ -146,9 +166,14 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
     const offscreen = document.createElement('canvas');
     const { mask, layout, metrics } = rasterizeTargetMask(offscreen, row, loadedFamily);
     const analysis = analyzeMask(mask, STAGE_WIDTH, STAGE_HEIGHT, metrics);
+    if(isMeasure && !isArabic){
+      const oval=rasterizeTargetMask(offscreen,{...row,phrase:'O',tilt:0,engine:'ltr'},loadedFamily)
+      metrics.contrast=contrastAxis(oval)
+    }
     const tasks = deriveMeasureTasks(row, analysis, metrics);
     setTargetData({ mask, layout, metrics, analysis, tasks });
 
+    setTaskIndex(0);
     if (tasks.length > 0) {
       const first = tasks[0];
       const maxVal = first.axis === 'x' ? STAGE_WIDTH : STAGE_HEIGHT;
@@ -159,13 +184,15 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
         c2: clamp(mid + Math.round(spread / 2), 16, maxVal - 16, 220),
       });
     }
-  }, [row, loadedFamily]);
+  }, [row, loadedFamily, isArabic, isMeasure]);
 
   const activeTask = useMemo(() => {
     if (!targetData.tasks.length) return null;
     return targetData.tasks[clamp(taskIndex, 0, targetData.tasks.length - 1, 0)];
   }, [targetData.tasks, taskIndex]);
 
+  const angular=activeTask?.axis==='angle'
+  const oval=targetData.metrics.contrast
   // Paint guide canvas (DPR-scaled)
   useEffect(() => {
     const canvas = guideCanvasRef.current;
@@ -179,11 +206,20 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
     ctx.save();
     ctx.scale(metrics.dpr, metrics.dpr);
     ctx.clearRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT);
+    if(angular){
+      drawFittedText(ctx,oval.layout,'#151513')
+      ctx.translate(oval.x,oval.y)
+      ctx.rotate(angle*Math.PI/180)
+      ctx.fillStyle='#ff5325'
+      ctx.fillRect(-1,-130,2,260)
+      ctx.restore()
+      return
+    }
     drawGridGuides(ctx, targetData.layout);
     const guideColor = isMeasure ? 'rgba(21, 21, 19, 0.88)' : 'rgba(21, 21, 19, 0.22)';
     drawFittedText(ctx, targetData.layout, guideColor);
     ctx.restore();
-  }, [targetData.layout, isMeasure]);
+  }, [targetData.layout, isMeasure,angular,oval,angle]);
 
   // Paint ink canvas (DPR-scaled) for trace mode
   const repaintInk = useCallback((strokeList, pendingStroke = null) => {
@@ -291,6 +327,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
   };
 
   const handleSubmitTrace = () => {
+    if (!strokes.length) return;
     if (submittedRef.current) return;
     const userMask = rasterizeStrokes(strokes, STAGE_WIDTH, STAGE_HEIGHT, DEFAULT_TRACE_RADIUS);
     const result = scoreTrace(targetData.mask, userMask, {
@@ -359,7 +396,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
 
   const handleSubmitMeasure = () => {
     if (submittedRef.current) return;
-    const result = scoreMeasure(activeTask, callipers.c1, callipers.c2);
+    const result = scoreMeasure(activeTask, callipers.c1, angular?angle:callipers.c2);
     setMeasureResult(result);
     submittedRef.current = true;
     onGrade?.({ score: result.score, why: result.why });
@@ -393,7 +430,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
     isMeasure && activeTask && h('div', { className: 'wb-pointer__taskbar' },
       h('div', { className: 'wb-pointer__task-prompt' },
         h('strong', null, activeTask.label),
-        h('span', null, ` — Align both callipers to measure in px (tolerance ±${activeTask.tolerance}px).`)
+        h('span', null, angular?' — Rotate the line to join the thinnest strokes (±6°).':` — Align both callipers to measure in px (tolerance ±${activeTask.tolerance}px).`)
       ),
       targetData.tasks.length > 1 && h('div', { className: 'wb-pointer__task-tabs', role: 'tablist', 'aria-label': 'Measurable features' },
         targetData.tasks.map((task, idx) => h('button', {
@@ -404,6 +441,8 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
           className: `wb-pointer__tab ${idx === taskIndex ? 'is-active' : ''}`,
           onClick: () => {
             setTaskIndex(idx);
+            const extent = task.axis === 'x' ? STAGE_WIDTH : STAGE_HEIGHT;
+            setCallipers({c1:extent/3,c2:extent*2/3});
             setMeasureResult(null);
             submittedRef.current = false;
           },
@@ -434,7 +473,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
         onPointerCancel: handleTracePointerEnd,
         onLostPointerCapture: handleTracePointerEnd,
       }),
-      isMeasure && activeTask && ['c1', 'c2'].map((key, idx) => {
+      isMeasure && !angular && activeTask && ['c1', 'c2'].map((key, idx) => {
         const isX = activeTask.axis === 'x';
         const pct = (callipers[key] / maxAxisVal) * 100;
         const posStyle = isX ? { left: `${pct}%` } : { top: `${pct}%` };
@@ -458,7 +497,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
           h('span', { className: 'wb-pointer__calliper-tag' }, `C${idx + 1}: ${callipers[key]}px`)
         );
       }),
-      isMeasure && measureResult && activeTask && h('div', {
+      isMeasure && !angular && measureResult && activeTask && h('div', {
         className: `wb-pointer__target-band wb-pointer__target-band--${activeTask.axis}`,
         style: activeTask.axis === 'x'
           ? {
@@ -473,7 +512,8 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
       })
     ),
 
-    isMeasure && h('div', { className: 'wb-pointer__readouts' },
+    angular && h('label',null,'Axis '+angle+'° ',h('input',{type:'range',min:-90,max:90,value:angle,onChange:e=>{setAngle(Number(e.target.value));setMeasureResult(null);submittedRef.current=false}})),
+    isMeasure && !angular && h('div', { className: 'wb-pointer__readouts' },
       ['c1', 'c2'].map((key, idx) => h('div', { key, className: 'wb-pointer__nudge-group' },
         h('label', { htmlFor: `wb-cal-${key}` }, `C${idx + 1}`),
         h('button', {
@@ -520,7 +560,7 @@ export default function Pointer({ row, technique = 'trace', done = false, onGrad
         h('button', {
           type: 'button',
           className: 'wb-pointer__btn wb-pointer__btn--primary',
-          disabled: Boolean(done && traceResult),
+          disabled: !strokes.length || Boolean(done && traceResult),
           onClick: handleSubmitTrace,
         }, 'Check trace')
       ),

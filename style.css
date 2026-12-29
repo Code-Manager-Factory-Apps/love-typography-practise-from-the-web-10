@@ -460,3 +460,10 @@ dialog#upgrade::backdrop {
     scroll-behavior: auto !important;
   }
 }
+.header-actions a{font-size:14px;font-weight:700;text-decoration:none;padding-block:12px}
+@media(max-width:1150px){.launch-badge{display:none}}
+@media(min-width:900px) and (max-width:1250px){#nav a{padding:0 6px}}
+@media(max-width:899px){
+ #nav{grid-template-columns:repeat(7,auto)}
+ #nav a{font-size:clamp(8px,2.4vw,11px);padding-inline:1px;letter-spacing:0}
+}

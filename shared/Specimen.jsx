@@ -54,24 +54,24 @@ function clamp(value, min, max, fallback) {
 function getTextSize(text, family, width, height, preset, engine) {
   const presetSize = preset === 'caption' ? 34 : preset === 'stack' ? 62 : 82;
   const isVertical = engine === 'vertical';
-  const availableWidth = Math.max(50, width - 58);
-  const availableHeight = Math.max(42, height - 54);
+  const availableWidth = Math.max(50, width - 80);
+  const availableHeight = Math.max(42, height - 60);
   if (typeof document === 'undefined') return presetSize;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return presetSize;
   let size = presetSize;
-  for (; size >= 14; size -= 1) {
+  for (; size >= 8; size -= 1) {
     ctx.font = `700 ${size}px "${family}"`;
     const metrics = ctx.measureText(text || ' ');
     const asc = metrics.actualBoundingBoxAscent || size * 0.74;
     const desc = metrics.actualBoundingBoxDescent || size * 0.22;
     const clearance = Math.max(size * 0.16, 5); // reserve room for accents and Arabic marks
     const textWidth = metrics.width + Math.max(0, Array.from(text || '').length - 1) * 0;
-    if (isVertical ? textWidth <= availableWidth && asc + desc + clearance <= availableHeight
+    if (isVertical ? textWidth <= availableHeight && asc + desc + clearance <= availableWidth
       : textWidth <= availableWidth && asc + desc + clearance <= availableHeight) return size;
   }
-  return 14;
+  return 8;
 }
 
 function presetPosition(preset, engine) {
@@ -106,7 +106,7 @@ export default function Specimen({ row, model = false, patch = {} }) {
   const y = model ? clamp(patch.y ?? position.y, 0, STAGE_HEIGHT, position.y) : position.y;
   const dir = engine === 'rtl' || row?.script === 'Arabic' ? 'rtl' : 'ltr';
   const lang = dir === 'rtl' ? 'ar' : 'en';
-  const imageURL = row?.image ? webURL(row.image) : '';
+  const imageURL = !model && row?.image ? webURL(row.image) : '';
   const fontRow = { ...row, family, font };
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export default function Specimen({ row, model = false, patch = {} }) {
   }, [imageURL]);
 
   useEffect(() => {
-    if (!stageRef.current || !font) return undefined;
+    if (imageURL || !stageRef.current || !font) return undefined;
     const target = stageRef.current;
     let active = true;
     const load = () => {
@@ -169,12 +169,19 @@ export default function Specimen({ row, model = false, patch = {} }) {
   const layoutClass = `wb-specimen--${preset} wb-specimen--${engine}`;
   const vertical = engine === 'vertical';
   const textStyle = {
-    left: `${x - 260}px`, top: `${y}px`, width: '520px', fontFamily: `"${displayFamily}", serif`, fontSize: `${textSize}px`,
+    left: `${vertical ? x : x - 260}px`, top: `${y}px`, width: '520px', fontFamily: `"${displayFamily}", serif`, fontSize: `${textSize}px`,
     letterSpacing: `${tracking}px`, textAlign: align,
     transform: `translateY(-50%) rotate(${tilt + (engine === 'diagonal' ? -12 : 0)}deg)`,
     writingMode: vertical ? 'vertical-rl' : 'horizontal-tb',
   };
 
+  let content = phrase;
+  if(patch.repair){
+    const scale=patch.hierarchy??1.6
+    const heading=dir==='rtl'?'الحرف':h(React.Fragment,null,'A',h('span',{style:{marginLeft:(patch.kerning??0)+'px'}},'V'))
+    content=h(React.Fragment,null,h('div',{style:{fontSize:scale+'em'}},heading),phrase)
+    Object.assign(textStyle,{fontSize:Math.min(textSize,26)+'px',lineHeight:patch.leading??1.3,top:'180px'})
+  }
   const retryFont = () => {
     if (font) {
       const key = `${webURL(font)}::${familyFor(fontRow)}`;
@@ -197,7 +204,7 @@ export default function Specimen({ row, model = false, patch = {} }) {
           }),
           h('span', { className: 'wb-specimen__plate-label' }, row?.kind === 'archive' ? 'Archive plate' : 'Source image')
         ),
-        h('div', { className: `wb-specimen__text ${fontState === 'error' ? 'is-font-error' : ''}`, style: textStyle, dir, lang, 'aria-hidden': 'true' }, phrase),
+        !imageURL && h('div', { className: `wb-specimen__text ${fontState === 'error' ? 'is-font-error' : ''}`, style: textStyle, dir, lang, 'aria-hidden': 'true' }, content),
         engine === 'diagonal' && h('span', { className: 'wb-specimen__engine-mark', 'aria-hidden': 'true' }, '↗')
       ),
       fontState === 'error' && h('div', { className: 'wb-specimen__load-error', role: 'alert' },
@@ -208,7 +215,7 @@ export default function Specimen({ row, model = false, patch = {} }) {
     ),
     h('figcaption', { className: 'wb-specimen__caption' },
       h('span', null, row?.title || 'Typography study'),
-      h('span', { className: row?.kind === 'archive' ? 'wb-specimen__badge is-archive' : 'wb-specimen__badge' }, row?.kind === 'archive' ? 'Archive plate' : 'Practice study')
+      h('span', { className: row?.kind === 'archive' ? 'wb-specimen__badge is-archive' : 'wb-specimen__badge' }, imageURL ? 'Source image' : 'Specimen preview')
     )
   );
 }

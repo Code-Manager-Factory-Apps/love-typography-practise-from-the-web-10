@@ -87,7 +87,7 @@
 .wb-specimen--stack .wb-specimen__text {
   max-height: 236px;
   line-height: .96;
-  text-transform: uppercase;
+
 }
 
 .wb-specimen--caption .wb-specimen__paper::before {
@@ -125,9 +125,6 @@
   transform-origin: left center;
 }
 
-.wb-specimen--diagonal .wb-specimen__text {
-  text-transform: uppercase;
-}
 
 .wb-specimen__engine-mark {
   position: absolute;
@@ -144,6 +141,7 @@
   inset: 40px 42px;
   display: grid;
   place-items: center;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
   overflow: hidden;
   background: rgba(246, 245, 239, .72);
 }
@@ -166,7 +164,7 @@
   color: #55544f;
   font: 700 9px/1.2 Arial, sans-serif;
   letter-spacing: .06em;
-  text-transform: uppercase;
+
 }
 
 .wb-specimen__loading,
@@ -233,7 +231,7 @@
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .04em;
-  text-transform: uppercase;
+
 }
 
 .wb-specimen__badge.is-archive {

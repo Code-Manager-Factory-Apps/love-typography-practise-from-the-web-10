@@ -268,6 +268,12 @@ describe('Pointer component', () => {
     expect(undoBtn.disabled).toBe(true);
   });
 
+  it('measures axis orientation modulo half a turn', () => {
+    const task = {axis:'angle',target:-88,tolerance:6,principle:'Stress'};
+    expect(scoreMeasure(task,0,89).error).toBe(3);
+    expect(scoreMeasure(task,0,-88).score).toBe(100);
+  });
+
   it('supports independent callipers, keyboard nudges, and both Latin and Arabic measure feedback', async () => {
     const onGrade = vi.fn();
     await act(async () => {
