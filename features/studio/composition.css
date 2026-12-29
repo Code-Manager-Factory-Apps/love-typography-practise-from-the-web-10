@@ -1,0 +1,390 @@
+.wb-compose {
+  display: grid;
+  gap: 16px;
+  color: var(--ink, #151513);
+}
+
+.wb-compose__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule, #c9c8c0);
+}
+
+.wb-compose__kicker {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #55544f;
+}
+
+.wb-compose__title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.wb-compose__done-tag {
+  padding: 4px 8px;
+  border: 1px solid var(--rule, #c9c8c0);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #55544f;
+}
+
+.wb-compose__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wb-compose__panel {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.wb-compose__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wb-compose__panel-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4d4c47;
+}
+
+.wb-compose__coords {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #55544f;
+}
+
+.wb-compose__stage-wrap {
+  min-width: 0;
+}
+
+.wb-compose__stage-wrap.is-draggable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.wb-compose__stage-wrap.is-draggable:active {
+  cursor: grabbing;
+}
+
+.wb-compose__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--rule, #c9c8c0);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.wb-compose__controls--rebuild {
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  align-items: start;
+}
+
+.wb-compose__controls--type {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wb-compose__stack-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wb-compose__xy-row,
+.wb-compose__type-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wb-compose__field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.wb-compose__field > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: #4d4c47;
+}
+
+.wb-compose__field > span b {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #151513);
+}
+
+.wb-compose__field input[type='range'] {
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--accent, #ff5325);
+  cursor: pointer;
+}
+
+.wb-compose__field select,
+.wb-compose__field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--rule, #c9c8c0);
+  border-radius: 0;
+  background: var(--paper, #f6f5ef);
+  color: var(--ink, #151513);
+  font-size: 14px;
+}
+
+.wb-compose__field textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.wb-compose__note {
+  margin: 0;
+  align-self: center;
+  font-size: 12px;
+  color: #4d4c47;
+}
+
+.wb-compose__target-phrase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent, #ff5325);
+  background: var(--paper, #f6f5ef);
+  font-size: 13px;
+}
+
+.wb-compose__target-phrase > span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #55544f;
+}
+
+.wb-compose__target-phrase > strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.wb-compose__seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wb-compose__seg button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rule, #c9c8c0);
+  border-radius: 0;
+  background: var(--paper, #f6f5ef);
+  color: var(--ink, #151513);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.wb-compose__seg button[aria-pressed='true'] {
+  background: var(--ink, #151513);
+  border-color: var(--ink, #151513);
+  color: var(--paper, #f6f5ef);
+}
+
+.wb-compose__dial-wrap {
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+}
+
+.wb-compose__dial {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border: 1px solid var(--rule, #c9c8c0);
+  border-radius: 50%;
+  background: var(--paper, #f6f5ef);
+  touch-action: none;
+  user-select: none;
+}
+
+.wb-compose__dial-needle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 2px;
+  background: var(--accent, #ff5325);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: transform 120ms ease;
+}
+
+.wb-compose__dial-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink, #151513);
+  border-radius: 50%;
+  background: var(--paper, #f6f5ef);
+  font-size: 15px;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.wb-compose__dial-stop {
+  position: absolute;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 4px 6px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1px solid var(--rule, #c9c8c0);
+  background: var(--paper, #f6f5ef);
+  color: var(--ink, #151513);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.wb-compose__dial-stop.is-active {
+  background: var(--ink, #151513);
+  border-color: var(--ink, #151513);
+  color: var(--paper, #f6f5ef);
+}
+
+.wb-compose__dial-stop.is-ltr {
+  top: 50%;
+  right: -10px;
+  transform: translateY(-50%);
+}
+
+.wb-compose__dial-stop.is-rtl {
+  top: 50%;
+  left: -10px;
+  transform: translateY(-50%);
+}
+
+.wb-compose__dial-stop.is-vertical {
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.wb-compose__dial-stop.is-diagonal {
+  top: 4px;
+  right: 10px;
+}
+
+.wb-compose__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.wb-compose__submit,
+.wb-compose__retry {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ink, #151513);
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb-compose__submit {
+  background: var(--ink, #151513);
+  color: var(--paper, #f6f5ef);
+}
+
+.wb-compose__submit:hover:not(:disabled) {
+  background: var(--accent, #ff5325);
+  border-color: var(--accent, #ff5325);
+}
+
+.wb-compose__submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.wb-compose__retry {
+  background: transparent;
+  color: var(--ink, #151513);
+}
+
+.wb-compose__feedback {
+  padding: 12px 14px;
+  border: 1px solid var(--rule, #c9c8c0);
+  background: var(--paper, #f6f5ef);
+  display: grid;
+  gap: 4px;
+}
+
+.wb-compose__feedback.is-pass {
+  border-color: #2d6a4f;
+  background: #f2f8f5;
+}
+
+.wb-compose__feedback.is-warn {
+  border-color: var(--accent, #ff5325);
+  background: #fff7f4;
+}
+
+.wb-compose__feedback p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .wb-compose__grid,
+  .wb-compose__controls,
+  .wb-compose__controls--rebuild,
+  .wb-compose__xy-row,
+  .wb-compose__type-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
